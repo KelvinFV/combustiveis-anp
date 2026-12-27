@@ -918,6 +918,22 @@ def pagina_dispersao() -> None:
 
 st.set_page_config(page_title="Preços de combustíveis no Brasil", layout="centered")
 
+# O Streamlit declara a página em inglês. O navegador então "traduz" o texto que já está em
+# português, troca palavras (mediano vira médio) e quebra a tela com NotFoundError: removeChild.
+st.html(
+    """<script>
+    document.documentElement.lang = "pt-BR";
+    document.documentElement.translate = false;
+    if (!document.querySelector('meta[name="google"]')) {
+        const meta = document.createElement("meta");
+        meta.name = "google";
+        meta.content = "notranslate";
+        document.head.append(meta);
+    }
+    </script>""",
+    unsafe_allow_javascript=True,
+)
+
 dados = ler_dados()
 inicio, fim = dados["brasil"]["mes"].min(), dados["brasil"]["mes"].max()
 escuro = st.context.theme.type == "dark"

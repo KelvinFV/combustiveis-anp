@@ -6,7 +6,11 @@ Painel e pipeline de dados sobre os preços de gasolina comum, etanol e diesel S
 
 O painel mostra como os preços variaram em cada estado, onde se paga mais e menos, quando o etanol custou menos de 70% da gasolina, quanto a bandeira do posto pesa no preço e quanto se economiza escolhendo o posto certo em cidades de Minas Gerais.
 
-<!-- CAPTURAS -->
+![Resumo do painel, com o preço mediano de cada combustível e a evolução mês a mês](docs/capturas/resumo.jpg)
+
+![Meses em que o etanol custou menos de 70% da gasolina, por estado](docs/capturas/etanol-gasolina.jpg)
+
+![Posto mais barato e mais caro de Belo Horizonte na mesma semana](docs/capturas/cidades-mg.jpg)
 
 ## O que os dados mostram
 
