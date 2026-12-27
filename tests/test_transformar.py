@@ -104,7 +104,7 @@ def test_diesel_comum_e_gnv_ficam_fora_do_escopo(con, tmp_path):
 
 def test_latin1_da_o_mesmo_resultado(con, tmp_path):
     latin1 = tmp_path / "latin1.csv"
-    latin1.write_bytes(GASOLINA.read_text(encoding="utf-8-sig", newline="").encode("latin-1"))
+    latin1.write_bytes(GASOLINA.read_bytes().decode("utf-8-sig").encode("latin-1"))
     (tmp_path / "a").mkdir()
     (tmp_path / "b").mkdir()
 
