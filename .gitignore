@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Projeto: dados brutos, dados limpos por posto (so locais), DuckDB e ambiente virtual
+data/raw/
+data/processado/
+*.duckdb
+*.duckdb.wal
+.venv/
