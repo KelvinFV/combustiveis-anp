@@ -2,8 +2,6 @@
 
 Painel e pipeline de dados sobre os preços de gasolina comum, etanol e diesel S-10 pesquisados pela ANP em postos de todo o país, de dezembro de 2024 a novembro de 2026.
 
-**Demo:** _(preencher com o link do Streamlit Community Cloud)_
-
 O painel mostra como os preços variaram em cada estado, onde se paga mais e menos, quando o etanol custou menos de 70% da gasolina, quanto a bandeira do posto pesa no preço e quanto se economiza escolhendo o posto certo em cidades de Minas Gerais.
 
 ![Resumo do painel, com o preço mediano de cada combustível e a evolução mês a mês](docs/capturas/resumo.jpg)
