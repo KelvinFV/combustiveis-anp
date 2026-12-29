@@ -4,6 +4,8 @@ Painel e pipeline de dados sobre os preços de gasolina comum, etanol e diesel S
 
 O painel mostra como os preços variaram em cada estado, onde se paga mais e menos, quando o etanol custou menos de 70% da gasolina, quanto a bandeira do posto pesa no preço e quanto se economiza escolhendo o posto certo em cidades de Minas Gerais.
 
+São duas versões com os mesmos dados: um painel em Streamlit, nas imagens abaixo, e um [painel em Power BI](#painel-no-power-bi).
+
 ![Resumo do painel, com o preço mediano de cada combustível e a evolução mês a mês](docs/capturas/resumo.jpg)
 
 ![Meses em que o etanol custou menos de 70% da gasolina, por estado](docs/capturas/etanol-gasolina.jpg)
@@ -75,6 +77,63 @@ A maior diferença da gasolina em BH foi de R$ 1,45, na semana de 25/05/2026: R$
 
 Consulta: [sql/05_dispersao_mg.sql](sql/05_dispersao_mg.sql)
 
+## Painel no Power BI
+
+O relatório tem sete páginas, sobre um modelo estrela com 27 medidas em DAX. As medianas são calculadas a partir do preço de cada posto, e não de medianas prontas.
+
+### Resumo
+
+![Resumo no Power BI: preço atual dos três combustíveis e evolução mês a mês](docs/capturas/powerbi/resumo.jpg)
+
+### Etanol ou gasolina
+
+![Razão entre etanol e gasolina por mês e número de meses abaixo de 70% em cada estado](docs/capturas/powerbi/etanol-gasolina.jpg)
+
+### Bandeira
+
+![Diferença de preço de Ipiranga, Raízen e Vibra para os postos de bandeira branca](docs/capturas/powerbi/bandeira.jpg)
+
+### Minas Gerais
+
+![Diferença entre o posto mais caro e o mais barato por semana e por município de Minas Gerais](docs/capturas/powerbi/minas-gerais.jpg)
+
+<details>
+<summary><b>Ver as outras páginas e exemplos com filtros</b></summary>
+
+**Estados: variação da gasolina**
+
+![Variação do preço da gasolina por estado](docs/capturas/powerbi/estados-gasolina.jpg)
+
+**Estados: variação do diesel S-10**
+
+![Variação do preço do diesel S-10 por estado](docs/capturas/powerbi/estados-diesel.jpg)
+
+**Mais caros e mais baratos**
+
+![Preço da gasolina por estado e por município em novembro de 2026](docs/capturas/powerbi/ranking.jpg)
+
+**Resumo filtrado pela região Sudeste**
+
+![Resumo filtrado pela região Sudeste](docs/capturas/powerbi/resumo-sudeste.jpg)
+
+**Minas Gerais filtrado por Belo Horizonte**
+
+![Diferença semanal de preço da gasolina e postos de Belo Horizonte](docs/capturas/powerbi/belo-horizonte.jpg)
+
+**Qualidade dos dados**
+
+![Linhas lidas, válidas, fora do escopo e descartadas por mês](docs/capturas/powerbi/qualidade.jpg)
+
+</details>
+
+### Modelo de dados
+
+Duas tabelas fato (preço por posto e mês no país, e por posto e semana em Minas Gerais) compartilham as dimensões de local, produto, bandeira, posto e calendário.
+
+![Modelo estrela no Power BI, com as tabelas fato, as dimensões e as relações](docs/capturas/powerbi/modelo.jpg)
+
+As medidas estão em [_Medidas.tmdl](powerbi/combustiveis-anp.SemanticModel/definition/tables/_Medidas.tmdl). Para abrir o relatório, veja [Como rodar](#power-bi).
+
 ## Arquitetura
 
 ```mermaid
@@ -84,6 +143,8 @@ flowchart LR
     T --> P[(data/processado<br/>Parquet por posto<br/>só local)]
     P --> A[(data/agregados<br/>Parquets pequenos<br/>no repositório)]
     A --> S[Streamlit + sql/*.sql]
+    P --> E[(data/bi<br/>modelo estrela<br/>no repositório)]
+    E --> W[Power BI<br/>projeto .pbip]
 ```
 
 | Pasta | Conteúdo |
@@ -91,6 +152,8 @@ flowchart LR
 | `src/combustiveis/` | download, transformação, qualidade e linha de comando |
 | `sql/` | uma consulta por pergunta |
 | `data/agregados/` | dados que o painel lê (cerca de 0,6 MB) |
+| `data/bi/` | dados que o Power BI lê (cerca de 1,4 MB) |
+| `powerbi/` | projeto do Power BI: modelo, medidas, páginas e tema |
 | `manifesto/fontes.csv` | mês, grupo e link de cada arquivo da ANP |
 | `tests/` | testes com uma amostra fictícia, sem internet |
 
@@ -124,6 +187,14 @@ python -m pytest                                   # testes
 ```
 
 Para incluir um mês novo, acrescente os dois links ao manifesto e rode `atualizar`. Num clone novo, a primeira execução precisa recarregar todos os meses. O comando se recusa a publicar agregados com menos meses do que os que já estão no repositório.
+
+### Power BI
+
+Requer o Power BI Desktop, que só existe para Windows. Os dados já estão em `data/bi/`.
+
+1. Abra `powerbi/combustiveis-anp.pbip`.
+2. Em **Transformar dados > Editar parâmetros**, troque `PastaDados` pelo caminho completo da pasta `data\bi\` no seu computador, com a barra no final.
+3. Clique em **Aplicar alterações** e, se os gráficos continuarem vazios, em **Atualizar**.
 
 ## Decisões técnicas
 
