@@ -1,0 +1,25 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table fPrecoPostoMes
+ref table fPrecoSemanaMG
+ref table tQualidadeCarga
+ref table dLocal
+ref table dProduto
+ref table dBandeira
+ref table dPosto
+ref table dCalendario
+ref table _Medidas
+
+ref cultureInfo pt-BR
+

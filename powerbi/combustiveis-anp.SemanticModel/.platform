@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "combustiveis-anp"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8b97521b-f1bd-47b2-a8cf-2dff27fd822c"
+  }
+}

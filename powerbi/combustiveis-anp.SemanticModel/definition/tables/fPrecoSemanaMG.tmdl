@@ -1,0 +1,55 @@
+/// Preço de cada posto de Minas Gerais por semana e produto. A semana começa na segunda-feira.
+table fPrecoSemanaMG
+	lineageTag: 2172cb50-8db2-43a6-aaa1-41c39c5bf449
+
+	column semana
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 9469eeb4-46e2-4ba0-be27-a01bba470ab1
+		summarizeBy: none
+		sourceColumn: semana
+
+	column id_posto
+		dataType: int64
+		isHidden
+		lineageTag: 53acd13c-6f68-4d04-ad7a-59e2453d5a60
+		summarizeBy: none
+		sourceColumn: id_posto
+
+	column id_local
+		dataType: int64
+		isHidden
+		lineageTag: d69f94ec-83c7-41c6-a5b7-042923a3a036
+		summarizeBy: none
+		sourceColumn: id_local
+
+	column id_produto
+		dataType: int64
+		isHidden
+		lineageTag: d8c899f7-a5b1-46f9-a896-c7fe9fe0994b
+		summarizeBy: none
+		sourceColumn: id_produto
+
+	column id_bandeira
+		dataType: int64
+		isHidden
+		lineageTag: 236c7c89-3781-4e6d-b819-bb70db797ea0
+		summarizeBy: none
+		sourceColumn: id_bandeira
+
+	column preco
+		dataType: double
+		formatString: "R$" #,0.000
+		lineageTag: 23006b3a-d5ee-4532-80bd-5b720cb1858a
+		summarizeBy: none
+		sourceColumn: preco
+
+	partition fPrecoSemanaMG = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "fato_preco_semana_mg.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"semana", type date}, {"id_posto", Int64.Type}, {"id_local", Int64.Type}, {"id_produto", Int64.Type}, {"id_bandeira", Int64.Type}, {"preco", type number}})
+				in
+				    Tipos
+

@@ -1,0 +1,79 @@
+/// Calendário diário. Começa na data mais antiga das duas fatos (mês ou semana) e vai até o fim do último mês de fPrecoPostoMes.
+table dCalendario
+	lineageTag: eae0ed9c-5b3b-4671-84bd-351ec11e76a1
+	dataCategory: Time
+
+	column Data
+		isUnique
+		isKey
+		formatString: dd/MM/yyyy
+		lineageTag: 1968215c-1e1c-40bc-9a9a-4ef3b001332e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Data]
+
+	column Ano
+		formatString: 0
+		lineageTag: d45e3938-f591-46d7-87e0-ffeefd223b81
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano]
+
+	column 'Mês nº'
+		formatString: 0
+		lineageTag: e2f66239-d39e-44e4-bf23-8f510dd3b95a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mês nº]
+
+	column Mês
+		lineageTag: c2f7db0a-ee6b-49ec-83a1-1f08997b94a9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mês]
+		sortByColumn: Ano-mês
+
+	column Ano-mês
+		formatString: 0
+		lineageTag: 9de30932-bf32-4e70-b762-dca01794779e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ano-mês]
+
+	column 'Início do mês'
+		formatString: dd/MM/yyyy
+		lineageTag: fa8eb5ba-c492-4daf-85d7-6284cdf45310
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Início do mês]
+
+	column Trimestre
+		lineageTag: 204550ff-db4e-4a62-917f-049a4d3295fd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+	column Semestre
+		lineageTag: a081b5b8-b53d-4866-a126-68cca282e75c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Semestre]
+
+	partition dCalendario = calculated
+		mode: import
+		source =
+				VAR Inicio = MIN ( MIN ( fPrecoPostoMes[mes] ), MIN ( fPrecoSemanaMG[semana] ) )
+				VAR Fim = EOMONTH ( MAX ( fPrecoPostoMes[mes] ), 0 )
+				RETURN
+				    SELECTCOLUMNS (
+				        CALENDAR ( Inicio, Fim ),
+				        "Data", [Date],
+				        "Ano", YEAR ( [Date] ),
+				        "Mês nº", MONTH ( [Date] ),
+				        "Mês", FORMAT ( [Date], "mmm/yy", "pt-BR" ),
+				        "Ano-mês", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+				        "Início do mês", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+				        "Trimestre", YEAR ( [Date] ) & "-T" & QUARTER ( [Date] ),
+				        "Semestre", YEAR ( [Date] ) & "-S" & IF ( MONTH ( [Date] ) <= 6, 1, 2 )
+				    )
+

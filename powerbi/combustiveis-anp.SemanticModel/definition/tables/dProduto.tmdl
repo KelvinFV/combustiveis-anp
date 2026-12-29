@@ -1,0 +1,41 @@
+/// Os três combustíveis do projeto.
+table dProduto
+	lineageTag: 0a6a488f-d8e1-400e-a3f6-e0d4a10ada9a
+
+	column id_produto
+		dataType: int64
+		isHidden
+		lineageTag: beb53cdd-2636-48bd-b663-76d9d70784c4
+		summarizeBy: none
+		sourceColumn: id_produto
+
+	column Código
+		dataType: string
+		lineageTag: 4320fd97-b3cf-4585-a94e-1a8449f30533
+		summarizeBy: none
+		sourceColumn: Código
+
+	column ordem
+		dataType: int64
+		isHidden
+		lineageTag: 990da52a-9ee6-4115-9fd5-0768848caae4
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column Produto
+		dataType: string
+		lineageTag: 9f6c0497-84be-4c6f-ac13-3d34fc99aa39
+		summarizeBy: none
+		sourceColumn: Produto
+		sortByColumn: ordem
+
+	partition dProduto = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "dim_produto.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"id_produto", Int64.Type}, {"codigo", type text}, {"produto", type text}, {"ordem", Int64.Type}}),
+				    Nomes = Table.RenameColumns(Tipos, {{"codigo", "Código"}, {"produto", "Produto"}})
+				in
+				    Nomes
+

@@ -1,0 +1,62 @@
+/// Preço de cada posto por mês e produto (mediana das coletas do posto no mês). Uma linha por posto, produto e mês.
+table fPrecoPostoMes
+	lineageTag: 807ec938-bf3a-4765-8cec-bb8f037bbd51
+
+	column mes
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: ccb7403d-86e8-4ee2-b101-4d4f7035ed7c
+		summarizeBy: none
+		sourceColumn: mes
+
+	column id_posto
+		dataType: int64
+		isHidden
+		lineageTag: 8d980c7f-1c98-403e-964a-0cf2426d6cb6
+		summarizeBy: none
+		sourceColumn: id_posto
+
+	column id_local
+		dataType: int64
+		isHidden
+		lineageTag: 674b9b25-fbf6-4892-b251-7bb019c8cd26
+		summarizeBy: none
+		sourceColumn: id_local
+
+	column id_produto
+		dataType: int64
+		isHidden
+		lineageTag: ba5c7f56-3539-4157-a00d-3afef9bae366
+		summarizeBy: none
+		sourceColumn: id_produto
+
+	column id_bandeira
+		dataType: int64
+		isHidden
+		lineageTag: 07da20b5-2257-4ce3-94b6-22796f54b0e5
+		summarizeBy: none
+		sourceColumn: id_bandeira
+
+	column preco
+		dataType: double
+		formatString: "R$" #,0.000
+		lineageTag: 4e45a128-cbcf-4b69-93f6-0b1a571648a7
+		summarizeBy: none
+		sourceColumn: preco
+
+	column coletas
+		dataType: int64
+		formatString: #,0
+		lineageTag: 17badfda-a044-460d-9ae2-a76e35418de3
+		summarizeBy: sum
+		sourceColumn: coletas
+
+	partition fPrecoPostoMes = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "fato_preco_posto_mes.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"mes", type date}, {"id_posto", Int64.Type}, {"id_local", Int64.Type}, {"id_produto", Int64.Type}, {"id_bandeira", Int64.Type}, {"preco", type number}, {"coletas", Int64.Type}})
+				in
+				    Tipos
+

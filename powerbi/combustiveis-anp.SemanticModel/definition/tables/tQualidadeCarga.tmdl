@@ -1,0 +1,39 @@
+/// Linhas lidas, válidas, fora do escopo e descartadas em cada carga mensal.
+table tQualidadeCarga
+	lineageTag: 3aff9510-9754-4006-86d8-228c217b6cee
+
+	column mes
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 5d3e9af2-2157-4c99-8db2-fa0e7ac1b5d8
+		summarizeBy: none
+		sourceColumn: mes
+
+	column grupo
+		dataType: string
+		lineageTag: ccd5a202-d9b2-4e88-ae8e-583f6bdec06b
+		summarizeBy: none
+		sourceColumn: grupo
+
+	column motivo
+		dataType: string
+		lineageTag: 791e6ad0-1398-4f80-9422-72d12ee2d778
+		summarizeBy: none
+		sourceColumn: motivo
+
+	column linhas
+		dataType: int64
+		formatString: #,0
+		lineageTag: 24bb27f8-26c6-4dd9-8624-819a63ac2f58
+		summarizeBy: sum
+		sourceColumn: linhas
+
+	partition tQualidadeCarga = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "qualidade_carga.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"mes", type date}, {"grupo", type text}, {"motivo", type text}, {"linhas", Int64.Type}})
+				in
+				    Tipos
+

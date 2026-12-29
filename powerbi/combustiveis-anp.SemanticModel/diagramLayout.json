@@ -1,0 +1,139 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1146.9452792190555,
+            "y": 319.84151586992346
+          },
+          "nodeIndex": "_Medidas",
+          "nodeLineageTag": "d57edaee-39e4-4bc2-a99d-0d114982b523",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 509.70076772624208,
+            "y": 507.94689902887512
+          },
+          "nodeIndex": "dBandeira",
+          "nodeLineageTag": "97a8455d-ac87-4812-baa6-d9c002bf2498",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 912.94527921905535,
+            "y": 46.936898321798481
+          },
+          "nodeIndex": "dCalendario",
+          "nodeLineageTag": "eae0ed9c-5b3b-4671-84bd-351ec11e76a1",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 86.050387534073138
+          },
+          "nodeIndex": "dLocal",
+          "nodeLineageTag": "63f0c502-82eb-49a4-ab52-682fe684e90a",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 369.23280275247839,
+            "y": 737.68303173984691
+          },
+          "nodeIndex": "dPosto",
+          "nodeLineageTag": "a9d35c9b-d059-49e9-8c72-e3bab7ebcff4",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 339.90298045370139,
+            "y": -50
+          },
+          "nodeIndex": "dProduto",
+          "nodeLineageTag": "0a6a488f-d8e1-400e-a3f6-e0d4a10ada9a",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 807.00564117018064,
+            "y": 429.63786903088885
+          },
+          "nodeIndex": "fPrecoPostoMes",
+          "nodeLineageTag": "807ec938-bf3a-4765-8cec-bb8f037bbd51",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 339.88139126608104,
+            "y": 229.90838160649281
+          },
+          "nodeIndex": "fPrecoSemanaMG",
+          "nodeLineageTag": "2172cb50-8db2-43a6-aaa1-41c39c5bf449",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 627.248300328885,
+            "y": 201.14476615808212
+          },
+          "nodeIndex": "tQualidadeCarga",
+          "nodeLineageTag": "3aff9510-9754-4006-86d8-228c217b6cee",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

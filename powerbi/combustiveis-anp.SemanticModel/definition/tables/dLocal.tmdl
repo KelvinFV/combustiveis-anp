@@ -1,0 +1,73 @@
+/// Municípios pesquisados, com estado e região.
+table dLocal
+	lineageTag: 63f0c502-82eb-49a4-ab52-682fe684e90a
+
+	column id_local
+		dataType: int64
+		isHidden
+		lineageTag: f1bfe272-8d85-4f1f-95fd-fb06a411a899
+		summarizeBy: none
+		sourceColumn: id_local
+
+	column Município
+		dataType: string
+		lineageTag: b0dc5118-31c5-4a50-8c6d-a6edb6cadaba
+		summarizeBy: none
+		sourceColumn: Município
+
+	column UF
+		dataType: string
+		lineageTag: 7a3f2be0-5e9a-44a8-a306-7136e68991c0
+		summarizeBy: none
+		sourceColumn: UF
+
+	column Estado
+		dataType: string
+		lineageTag: 53281e99-f220-42d1-82c9-0cd8d103cffd
+		summarizeBy: none
+		sourceColumn: Estado
+
+	column 'Sigla da região'
+		dataType: string
+		lineageTag: 55f0f514-36ab-4f8b-8680-b5680de3584d
+		summarizeBy: none
+		sourceColumn: Sigla da região
+
+	column Região
+		dataType: string
+		lineageTag: 94087562-5d25-4b05-83d1-8a21885d45c2
+		summarizeBy: none
+		sourceColumn: Região
+
+	column 'Local no mapa'
+		dataType: string
+		lineageTag: 9a8127ee-162b-4f60-a729-bbb5667fc2e3
+		dataCategory: Place
+		summarizeBy: none
+		sourceColumn: Local no mapa
+
+	hierarchy 'Região > Estado > Município'
+		lineageTag: bf10405f-47fe-4075-92bb-85190fbea645
+
+		level Região
+			lineageTag: 07a94d11-0ffb-4e5a-828a-763ef5cac2a4
+			column: Região
+
+		level Estado
+			lineageTag: 173eefb8-9930-411d-bfbc-2ad088b63b3b
+			column: Estado
+
+		level Município
+			lineageTag: b64c344f-8583-4336-ae46-dd997b0ec72f
+			column: Município
+
+	partition dLocal = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "dim_local.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"id_local", Int64.Type}, {"municipio", type text}, {"uf", type text}, {"estado", type text}, {"regiao_sigla", type text}, {"regiao", type text}, {"local_mapa", type text}}),
+				    Nomes = Table.RenameColumns(Tipos, {{"municipio", "Município"}, {"uf", "UF"}, {"estado", "Estado"}, {"regiao_sigla", "Sigla da região"}, {"regiao", "Região"}, {"local_mapa", "Local no mapa"}})
+				in
+				    Nomes
+

@@ -1,0 +1,33 @@
+/// Postos, sem CNPJ e sem endereço. Nome e bairro só existem para Minas Gerais.
+table dPosto
+	lineageTag: a9d35c9b-d059-49e9-8c72-e3bab7ebcff4
+
+	column id_posto
+		dataType: int64
+		isHidden
+		lineageTag: 689e68bc-17ee-4b00-b9ad-5522e94ca172
+		summarizeBy: none
+		sourceColumn: id_posto
+
+	column Nome
+		dataType: string
+		lineageTag: d65b6649-d489-4a12-ac42-8f1351e58c67
+		summarizeBy: none
+		sourceColumn: Nome
+
+	column Bairro
+		dataType: string
+		lineageTag: 5d6cc52f-f1ca-454a-a70f-5d738d60d5df
+		summarizeBy: none
+		sourceColumn: Bairro
+
+	partition dPosto = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "dim_posto.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"id_posto", Int64.Type}, {"nome", type text}, {"bairro", type text}}),
+				    Nomes = Table.RenameColumns(Tipos, {{"nome", "Nome"}, {"bairro", "Bairro"}})
+				in
+				    Nomes
+

@@ -1,0 +1,44 @@
+relationship PostoMes_Local
+	fromColumn: fPrecoPostoMes.id_local
+	toColumn: dLocal.id_local
+
+relationship PostoMes_Produto
+	fromColumn: fPrecoPostoMes.id_produto
+	toColumn: dProduto.id_produto
+
+relationship PostoMes_Bandeira
+	fromColumn: fPrecoPostoMes.id_bandeira
+	toColumn: dBandeira.id_bandeira
+
+relationship PostoMes_Posto
+	fromColumn: fPrecoPostoMes.id_posto
+	toColumn: dPosto.id_posto
+
+relationship PostoMes_Calendario
+	fromColumn: fPrecoPostoMes.mes
+	toColumn: dCalendario.Data
+
+relationship SemanaMG_Local
+	fromColumn: fPrecoSemanaMG.id_local
+	toColumn: dLocal.id_local
+
+relationship SemanaMG_Produto
+	fromColumn: fPrecoSemanaMG.id_produto
+	toColumn: dProduto.id_produto
+
+relationship SemanaMG_Bandeira
+	fromColumn: fPrecoSemanaMG.id_bandeira
+	toColumn: dBandeira.id_bandeira
+
+relationship SemanaMG_Posto
+	fromColumn: fPrecoSemanaMG.id_posto
+	toColumn: dPosto.id_posto
+
+relationship SemanaMG_Calendario
+	fromColumn: fPrecoSemanaMG.semana
+	toColumn: dCalendario.Data
+
+relationship Qualidade_Calendario
+	fromColumn: tQualidadeCarga.mes
+	toColumn: dCalendario.Data
+

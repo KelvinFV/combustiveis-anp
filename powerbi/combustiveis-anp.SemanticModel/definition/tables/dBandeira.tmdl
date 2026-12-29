@@ -1,0 +1,39 @@
+/// Bandeiras dos postos. Grupo reúne as três maiores, a branca e as outras.
+table dBandeira
+	lineageTag: 97a8455d-ac87-4812-baa6-d9c002bf2498
+
+	column id_bandeira
+		dataType: int64
+		isHidden
+		lineageTag: 44d73f5a-8aad-4155-aa99-900684785e44
+		summarizeBy: none
+		sourceColumn: id_bandeira
+
+	column Bandeira
+		dataType: string
+		lineageTag: 00c97fbf-1f85-484d-b973-6a466734b194
+		summarizeBy: none
+		sourceColumn: Bandeira
+
+	column 'Bandeira exibida'
+		dataType: string
+		lineageTag: a60d9cd8-c5e2-49fa-93f9-bfc101ec39b0
+		summarizeBy: none
+		sourceColumn: Bandeira exibida
+
+	column Grupo
+		dataType: string
+		lineageTag: 0fc9a374-a45d-45d2-8724-cb35b56dd3ed
+		summarizeBy: none
+		sourceColumn: Grupo
+
+	partition dBandeira = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "dim_bandeira.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"id_bandeira", Int64.Type}, {"bandeira", type text}, {"bandeira_exibida", type text}, {"grupo", type text}}),
+				    Nomes = Table.RenameColumns(Tipos, {{"bandeira", "Bandeira"}, {"bandeira_exibida", "Bandeira exibida"}, {"grupo", "Grupo"}})
+				in
+				    Nomes
+

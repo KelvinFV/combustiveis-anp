@@ -1,0 +1,328 @@
+/// Tabela que só guarda as medidas do painel.
+table _Medidas
+	lineageTag: d57edaee-39e4-4bc2-a99d-0d114982b523
+
+	/// Preço do posto do meio, calculado direto dos preços dos postos em qualquer filtro.
+	measure 'Preço mediano' = MEDIAN ( fPrecoPostoMes[preco] )
+		formatString: "R$" #,0.000
+		displayFolder: 1. Preço e postos
+		lineageTag: 1e9ce12b-bfcf-4fb2-b224-38d04c817123
+
+	/// Quantidade de postos diferentes pesquisados.
+	measure Postos = DISTINCTCOUNT ( fPrecoPostoMes[id_posto] )
+		formatString: #,0
+		displayFolder: 1. Preço e postos
+		lineageTag: b14b7242-e3d6-4d7f-bf59-5a15077d3a33
+
+	/// Preço mediano só onde há 5 postos ou mais. Fica vazio nos outros lugares.
+	measure 'Preço mediano (5+ postos)' = IF ( [Postos] >= 5, [Preço mediano] )
+		formatString: "R$" #,0.000
+		displayFolder: 1. Preço e postos
+		lineageTag: 0bb3fc0c-8ae0-4c56-83f5-6c9a742e2f56
+
+	/// Média simples dos preços dos postos, para comparar com a mediana.
+	measure 'Preço médio' = AVERAGE ( fPrecoPostoMes[preco] )
+		formatString: "R$" #,0.000
+		displayFolder: 1. Preço e postos
+		lineageTag: 2d8ea569-cb89-4d31-8e46-f8114c871c3d
+
+	/// Preço mediano no primeiro mês selecionado, o mesmo mês para todos os estados.
+	measure 'Preço no início do período' =
+			VAR PrimeiroMes =
+			    CALCULATE (
+			        MIN ( fPrecoPostoMes[mes] ),
+			        REMOVEFILTERS ( dLocal ),
+			        REMOVEFILTERS ( dProduto ),
+			        REMOVEFILTERS ( dBandeira ),
+			        REMOVEFILTERS ( dPosto )
+			    )
+			RETURN
+			    CALCULATE (
+			        [Preço mediano],
+			        REMOVEFILTERS ( dCalendario ),
+			        dCalendario[Data] = PrimeiroMes
+			    )
+		formatString: "R$" #,0.000
+		displayFolder: 2. Tempo
+		lineageTag: 8fe37434-2b0a-42cd-b897-d15cabe91553
+
+	/// Preço mediano no último mês selecionado, o mesmo mês para todos os estados.
+	measure 'Preço no fim do período' =
+			VAR UltimoMes =
+			    CALCULATE (
+			        MAX ( fPrecoPostoMes[mes] ),
+			        REMOVEFILTERS ( dLocal ),
+			        REMOVEFILTERS ( dProduto ),
+			        REMOVEFILTERS ( dBandeira ),
+			        REMOVEFILTERS ( dPosto )
+			    )
+			RETURN
+			    CALCULATE (
+			        [Preço mediano],
+			        REMOVEFILTERS ( dCalendario ),
+			        dCalendario[Data] = UltimoMes
+			    )
+		formatString: "R$" #,0.000
+		displayFolder: 2. Tempo
+		lineageTag: 27925fee-8a43-4610-a37f-b3ad77d143b9
+
+	/// Preço mediano no mês anterior ao último mês selecionado.
+	measure 'Preço mês anterior' =
+			VAR UltimoMes =
+			    CALCULATE (
+			        MAX ( fPrecoPostoMes[mes] ),
+			        REMOVEFILTERS ( dLocal ),
+			        REMOVEFILTERS ( dProduto ),
+			        REMOVEFILTERS ( dBandeira ),
+			        REMOVEFILTERS ( dPosto )
+			    )
+			RETURN
+			    CALCULATE (
+			        [Preço mediano],
+			        REMOVEFILTERS ( dCalendario ),
+			        dCalendario[Data] = EDATE ( UltimoMes, -1 )
+			    )
+		formatString: "R$" #,0.000
+		displayFolder: 2. Tempo
+		lineageTag: b39666d7-2aeb-459a-a1bc-14d15b871206
+
+	/// Quanto o preço do último mês selecionado mudou em relação ao mês anterior.
+	measure 'Variação mensal %' =
+			VAR Atual = [Preço no fim do período]
+			VAR Anterior = [Preço mês anterior]
+			RETURN
+			    IF ( NOT ISBLANK ( Atual ), DIVIDE ( Atual - Anterior, Anterior ) )
+		formatString: 0.0%
+		displayFolder: 2. Tempo
+		lineageTag: 0e490b06-2e04-4773-9193-cc17dae42c53
+
+	/// Preço mediano no mesmo mês do ano anterior ao último mês selecionado.
+	measure 'Preço 12 meses antes' =
+			VAR UltimoMes =
+			    CALCULATE (
+			        MAX ( fPrecoPostoMes[mes] ),
+			        REMOVEFILTERS ( dLocal ),
+			        REMOVEFILTERS ( dProduto ),
+			        REMOVEFILTERS ( dBandeira ),
+			        REMOVEFILTERS ( dPosto )
+			    )
+			RETURN
+			    CALCULATE (
+			        [Preço mediano],
+			        REMOVEFILTERS ( dCalendario ),
+			        dCalendario[Data] = EDATE ( UltimoMes, -12 )
+			    )
+		formatString: "R$" #,0.000
+		displayFolder: 2. Tempo
+		lineageTag: a8b5b942-948f-4866-970e-000d912c9855
+
+	/// Preço do último mês menos o do primeiro mês selecionado. Vazio se faltar um dos dois.
+	measure 'Variação no período (R$)' =
+			VAR Inicial = [Preço no início do período]
+			VAR Final = [Preço no fim do período]
+			RETURN
+			    IF ( NOT ISBLANK ( Inicial ) && NOT ISBLANK ( Final ), Final - Inicial )
+		formatString: "R$" #,0.000;-"R$" #,0.000
+		displayFolder: 2. Tempo
+		lineageTag: c335f07c-909f-4e34-8770-0b0783bf30ca
+
+	/// Variação do período dividida pelo preço inicial.
+	measure 'Variação no período %' = DIVIDE ( [Variação no período (R$)], [Preço no início do período] )
+		formatString: 0.0%
+		displayFolder: 2. Tempo
+		lineageTag: 8d881b1f-3d14-4153-a2e0-6c0698cc5f02
+
+	/// Preço mediano do etanol, mesmo com outro produto selecionado.
+	measure 'Preço etanol' = CALCULATE ( [Preço mediano], REMOVEFILTERS ( dProduto ), dProduto[Código] = "etanol" )
+		formatString: "R$" #,0.000
+		displayFolder: 3. Etanol ou gasolina
+		lineageTag: 0774260e-dc7d-46a6-b569-ab48af6f417d
+
+	/// Preço mediano da gasolina comum, mesmo com outro produto selecionado.
+	measure 'Preço gasolina' = CALCULATE ( [Preço mediano], REMOVEFILTERS ( dProduto ), dProduto[Código] = "gasolina" )
+		formatString: "R$" #,0.000
+		displayFolder: 3. Etanol ou gasolina
+		lineageTag: 854cdc27-f2ce-4d52-b7c0-c1ddffc982e0
+
+	/// Preço do etanol dividido pelo da gasolina.
+	measure 'Razão etanol/gasolina' =
+			VAR Etanol = [Preço etanol]
+			VAR Gasolina = [Preço gasolina]
+			RETURN
+			    IF ( NOT ISBLANK ( Etanol ), DIVIDE ( Etanol, Gasolina ) )
+		formatString: 0.0%
+		displayFolder: 3. Etanol ou gasolina
+		lineageTag: f592d6e6-d5a8-4052-98c2-b220bc36532f
+
+	/// Sim quando o etanol custa menos de 70% da gasolina. Exatamente 70% conta como Não.
+	measure 'Etanol compensa' =
+			VAR Etanol = ROUND ( [Preço etanol], 4 )
+			VAR Gasolina = ROUND ( [Preço gasolina], 4 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( [Razão etanol/gasolina] ),
+			        IF ( ROUND ( Etanol * 10 - Gasolina * 7, 6 ) < 0, "Sim", "Não" )
+			    )
+		displayFolder: 3. Etanol ou gasolina
+		lineageTag: bf8dafed-7fdf-44d4-8340-978864b3f724
+
+	/// Em quantos meses do período o etanol custou menos de 70% da gasolina.
+	measure 'Meses com etanol abaixo' =
+			VAR MesesComRazao =
+			    FILTER (
+			        VALUES ( dCalendario[Início do mês] ),
+			        NOT ISBLANK ( [Razão etanol/gasolina] )
+			    )
+			RETURN
+			    IF (
+			        NOT ISEMPTY ( MesesComRazao ),
+			        COUNTROWS ( FILTER ( MesesComRazao, [Etanol compensa] = "Sim" ) ) + 0
+			    )
+		formatString: 0
+		displayFolder: 3. Etanol ou gasolina
+		lineageTag: 2b4f8e00-9ed9-4e0e-a5db-6f2e73992ad1
+
+	/// Mediana da diferença entre a bandeira e a branca no mesmo município, mês e produto, com 3 postos ou mais de cada lado.
+	measure 'Diferença vs branca (R$)' =
+			VAR Pares =
+			    CALCULATETABLE (
+			        SUMMARIZE (
+			            fPrecoPostoMes,
+			            fPrecoPostoMes[mes],
+			            fPrecoPostoMes[id_local],
+			            fPrecoPostoMes[id_produto],
+			            dBandeira[Bandeira]
+			        ),
+			        KEEPFILTERS ( dBandeira[Bandeira] IN { "VIBRA", "IPIRANGA", "RAIZEN" } )
+			    )
+			VAR ComPrecos =
+			    ADDCOLUMNS (
+			        Pares,
+			        "@Postos", [Postos],
+			        "@Preco", [Preço mediano],
+			        "@PostosBranca", CALCULATE ( [Postos], REMOVEFILTERS ( dBandeira ), dBandeira[Bandeira] = "BRANCA" ),
+			        "@PrecoBranca", CALCULATE ( [Preço mediano], REMOVEFILTERS ( dBandeira ), dBandeira[Bandeira] = "BRANCA" )
+			    )
+			RETURN
+			    MEDIANX (
+			        FILTER ( ComPrecos, [@Postos] >= 3 && [@PostosBranca] >= 3 ),
+			        [@Preco] - [@PrecoBranca]
+			    )
+		formatString: "R$" #,0.000;-"R$" #,0.000
+		displayFolder: 4. Bandeira
+		lineageTag: 74156914-84f6-430d-b7c8-104c7d807e87
+
+	/// Quantos pares município-mês entraram na Diferença vs branca.
+	measure 'Comparações município-mês' =
+			VAR Pares =
+			    CALCULATETABLE (
+			        SUMMARIZE (
+			            fPrecoPostoMes,
+			            fPrecoPostoMes[mes],
+			            fPrecoPostoMes[id_local],
+			            fPrecoPostoMes[id_produto],
+			            dBandeira[Bandeira]
+			        ),
+			        KEEPFILTERS ( dBandeira[Bandeira] IN { "VIBRA", "IPIRANGA", "RAIZEN" } )
+			    )
+			VAR ComPostos =
+			    ADDCOLUMNS (
+			        Pares,
+			        "@Postos", [Postos],
+			        "@PostosBranca", CALCULATE ( [Postos], REMOVEFILTERS ( dBandeira ), dBandeira[Bandeira] = "BRANCA" )
+			    )
+			RETURN
+			    COUNTROWS ( FILTER ( ComPostos, [@Postos] >= 3 && [@PostosBranca] >= 3 ) )
+		formatString: #,0
+		displayFolder: 4. Bandeira
+		lineageTag: 2e9e8220-5704-4d4f-b491-23ab7c2578cb
+
+	/// Preço mediano dos postos de Minas Gerais nas semanas selecionadas.
+	measure 'Preço na semana (MG)' = MEDIAN ( fPrecoSemanaMG[preco] )
+		formatString: "R$" #,0.000
+		displayFolder: 5. Minas Gerais
+		lineageTag: ab881b18-e59e-4cdf-8e4b-3bc645227208
+
+	/// Postos diferentes de Minas Gerais pesquisados nas semanas selecionadas.
+	measure 'Postos na semana (MG)' = DISTINCTCOUNT ( fPrecoSemanaMG[id_posto] )
+		formatString: #,0
+		displayFolder: 5. Minas Gerais
+		lineageTag: ad4ff8f7-84a7-44d3-98ea-cc8c585a524c
+
+	/// Posto mais caro menos o mais barato em um município, uma semana e um produto, com 5 postos ou mais. Vazio se houver mais de um deles.
+	measure 'Amplitude na semana (R$)' =
+			IF (
+			    HASONEVALUE ( fPrecoSemanaMG[semana] )
+			        && HASONEVALUE ( fPrecoSemanaMG[id_local] )
+			        && HASONEVALUE ( fPrecoSemanaMG[id_produto] )
+			        && COUNTROWS ( fPrecoSemanaMG ) >= 5,
+			    MAX ( fPrecoSemanaMG[preco] ) - MIN ( fPrecoSemanaMG[preco] )
+			)
+		formatString: "R$" #,0.000
+		displayFolder: 5. Minas Gerais
+		lineageTag: 2a5b0482-8aa6-4c5d-89cd-22e80e2f2d1b
+
+	/// Mediana das amplitudes de cada município, semana e produto com 5 postos ou mais.
+	measure 'Amplitude mediana (R$)' =
+			VAR Grupos =
+			    ADDCOLUMNS (
+			        SUMMARIZE (
+			            fPrecoSemanaMG,
+			            fPrecoSemanaMG[semana],
+			            fPrecoSemanaMG[id_local],
+			            fPrecoSemanaMG[id_produto]
+			        ),
+			        "@Amplitude", [Amplitude na semana (R$)]
+			    )
+			RETURN
+			    -- MEDIANX nao pode receber os grupos vazios (menos de 5 postos): eles puxariam a mediana para baixo
+			    MEDIANX ( FILTER ( Grupos, NOT ISBLANK ( [@Amplitude] ) ), [@Amplitude] )
+		formatString: "R$" #,0.000
+		displayFolder: 5. Minas Gerais
+		lineageTag: 0cb43840-7599-4717-ba43-4c96982402e1
+
+	/// Todas as linhas dos arquivos da ANP.
+	measure 'Linhas lidas' = CALCULATE ( SUM ( tQualidadeCarga[linhas] ), tQualidadeCarga[motivo] = "lida" )
+		formatString: #,0
+		displayFolder: 6. Qualidade
+		lineageTag: 3cdaa781-4632-4826-b8eb-90ecfdfc66c8
+
+	/// Linhas que passaram em todas as regras e entraram na análise.
+	measure 'Linhas válidas' = CALCULATE ( SUM ( tQualidadeCarga[linhas] ), tQualidadeCarga[motivo] = "valida" )
+		formatString: #,0
+		displayFolder: 6. Qualidade
+		lineageTag: 69469224-cbf2-4c9b-92f5-d680a016f722
+
+	/// Linhas de produtos que o projeto não analisa. Não são erro.
+	measure 'Fora do escopo' = CALCULATE ( SUM ( tQualidadeCarga[linhas] ), tQualidadeCarga[motivo] = "fora_do_escopo" )
+		formatString: #,0
+		displayFolder: 6. Qualidade
+		lineageTag: e4604599-8919-457f-ba1b-971a1b2d19bf
+
+	/// Linhas do escopo recusadas por alguma regra, como duplicata ou preço inválido.
+	measure 'Linhas descartadas' =
+			CALCULATE (
+			    SUM ( tQualidadeCarga[linhas] ),
+			    KEEPFILTERS ( LEFT ( tQualidadeCarga[motivo], 10 ) = "descartada" )
+			)
+		formatString: #,0
+		displayFolder: 6. Qualidade
+		lineageTag: b709f685-0d02-46dd-8a49-0797cb07e96f
+
+	/// Linhas válidas divididas pelas linhas do escopo (lidas menos fora do escopo).
+	measure '% aproveitado' = DIVIDE ( [Linhas válidas], [Linhas lidas] - [Fora do escopo] )
+		formatString: 0.0%
+		displayFolder: 6. Qualidade
+		lineageTag: 9a74d47c-3c08-4254-ab15-ceefe456d406
+
+	column vazia
+		isHidden
+		lineageTag: d3be920f-7890-4e0e-beec-6ca67cc1d24c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [vazia]
+
+	partition _Medidas = calculated
+		mode: import
+		source = ROW ( "vazia", BLANK () )
+

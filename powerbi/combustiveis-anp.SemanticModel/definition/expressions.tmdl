@@ -1,0 +1,4 @@
+/// Caminho completo da pasta data\bi\ do projeto, com a barra no fim. Troque ao abrir em outro computador.
+expression PastaDados = "C:\Users\kelvi\.2026-1\Portifolio\Plano de longo prazo\combustiveis-anp\data\bi\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 48011245-5752-425a-a6fd-8baf5dfd3069
+
