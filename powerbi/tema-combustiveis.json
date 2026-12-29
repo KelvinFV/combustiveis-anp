@@ -1,0 +1,15 @@
+{
+  "name": "Combustíveis ANP",
+  "dataColors": ["#3b82e6", "#c2560f", "#007a5e", "#0b4f8a", "#6b7280", "#8a5a9e", "#a3324b", "#6f6a1f"],
+  "background": "#ffffff",
+  "foreground": "#1f2933",
+  "tableAccent": "#0b4f8a",
+  "hyperlink": "#0b4f8a",
+  "visitedHyperlink": "#0b4f8a",
+  "textClasses": {
+    "title": { "fontFace": "Segoe UI", "fontSize": 14, "color": "#1f2933" },
+    "header": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#1f2933" },
+    "label": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#1f2933" },
+    "callout": { "fontFace": "Segoe UI", "fontSize": 28, "color": "#0b4f8a" }
+  }
+}

@@ -149,11 +149,11 @@ def gravar(con: duckdb.DuckDBPyConnection, consulta: str, destino: Path) -> None
     temporario.replace(destino)
 
 
-def agregar(con: duckdb.DuckDBPyConnection, processados: list[Path], pasta: Path) -> None:
-    """Recria todos os agregados a partir dos Parquets limpos."""
-    pasta.mkdir(parents=True, exist_ok=True)
+def preparar_coletas(con: duckdb.DuckDBPyConnection, processados: list[Path]) -> None:
+    """Cria as tabelas temporárias usadas pelos agregados e pela exportação para o Power BI."""
     arquivos = ", ".join(f"'{p.as_posix()}'" for p in processados)
-    # Cada posto pesa uma vez por mês, não importa quantas semanas foi visitado.
+    # posto_mes: cada posto pesa uma vez por mês, não importa quantas semanas foi visitado.
+    # posto_semana_mg: a última coleta de cada posto na semana.
     con.execute(f"""
         CREATE OR REPLACE TEMP TABLE coleta AS
         SELECT *, date_trunc('month', data_coleta)::DATE AS mes FROM read_parquet([{arquivos}]);
@@ -161,9 +161,24 @@ def agregar(con: duckdb.DuckDBPyConnection, processados: list[Path], pasta: Path
         CREATE OR REPLACE TEMP TABLE posto_mes AS
         SELECT mes, regiao, uf, municipio, cnpj, produto,
                arg_max(bandeira, data_coleta) AS bandeira,
-               median(preco::DOUBLE) AS preco
+               median(preco::DOUBLE) AS preco,
+               count(*)::INTEGER AS coletas
         FROM coleta GROUP BY ALL;
+
+        CREATE OR REPLACE TEMP TABLE posto_semana_mg AS
+        SELECT date_trunc('week', data_coleta)::DATE AS semana, uf, municipio, cnpj, revenda,
+               bairro, bandeira, produto, preco::DOUBLE AS preco
+        FROM coleta WHERE uf = 'MG'
+        QUALIFY row_number() OVER (
+            PARTITION BY semana, cnpj, produto ORDER BY data_coleta DESC
+        ) = 1;
     """)
+
+
+def agregar(con: duckdb.DuckDBPyConnection, processados: list[Path], pasta: Path) -> None:
+    """Recria todos os agregados a partir dos Parquets limpos."""
+    pasta.mkdir(parents=True, exist_ok=True)
+    preparar_coletas(con, processados)
     medidas = "count(*)::INTEGER AS postos, round(median(preco), 4) AS preco_mediano"
     consultas = {
         "brasil_mes": f"SELECT mes, produto, {medidas} FROM posto_mes GROUP BY ALL ORDER BY ALL",
@@ -178,12 +193,8 @@ def agregar(con: duckdb.DuckDBPyConnection, processados: list[Path], pasta: Path
             GROUP BY ALL ORDER BY ALL""",
         # Sem CNPJ nem endereço: o painel só mostra nome e bairro.
         "mg_posto_semana": """
-            SELECT date_trunc('week', data_coleta)::DATE AS semana, municipio, revenda, bairro,
-                   bandeira, produto, preco::DOUBLE AS preco
-            FROM coleta WHERE uf = 'MG'
-            QUALIFY row_number() OVER (
-                PARTITION BY semana, cnpj, produto ORDER BY data_coleta DESC
-            ) = 1
+            SELECT semana, municipio, revenda, bairro, bandeira, produto, preco
+            FROM posto_semana_mg
             ORDER BY semana, municipio, produto, preco, revenda, bairro, bandeira""",
     }
     for nome in AGREGADOS:

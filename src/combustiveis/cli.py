@@ -1,4 +1,4 @@
-"""Comandos `atualizar` e `checar`."""
+"""Comandos `atualizar`, `checar` e `exportar-bi`."""
 
 import argparse
 import json
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import duckdb
 
-from combustiveis import baixar, qualidade, transformar
+from combustiveis import baixar, bi, qualidade, transformar
 from combustiveis.consultas import RAIZ
 
 TABELA_QUALIDADE = "carga_qualidade"
@@ -25,6 +25,7 @@ class Projeto:
         self.bruto = raiz / "data" / "raw"
         self.processado = raiz / "data" / "processado"
         self.agregados = raiz / "data" / "agregados"
+        self.bi = raiz / "data" / "bi"
         self.controle = self.processado / "controle.json"
 
     def ler_controle(self) -> dict:
@@ -163,6 +164,11 @@ def checar(projeto: Projeto) -> int:
         projeto.agregados, (*transformar.AGREGADOS, TABELA_QUALIDADE)
     )
 
+    if projeto.bi.exists():
+        problemas += bi.checar(con, projeto.bi, projeto.agregados)
+    else:
+        print("Sem data/bi/: rode exportar-bi para gerar os arquivos do Power BI.")
+
     tabela = projeto.agregados / f"{TABELA_QUALIDADE}.parquet"
     if tabela.exists():
         print("Linhas por situação, somando todos os arquivos:")
@@ -177,6 +183,32 @@ def checar(projeto: Projeto) -> int:
     return 1 if problemas else 0
 
 
+def exportar_bi(projeto: Projeto) -> int:
+    processados = sorted(projeto.processado.glob("*.parquet"))
+    carga = projeto.agregados / f"{TABELA_QUALIDADE}.parquet"
+    if not processados or not carga.exists():
+        print(
+            "Faltam os dados processados. Rode antes: "
+            "python -m combustiveis atualizar --desde 2024-12",
+            file=sys.stderr,
+        )
+        return 1
+    con = duckdb.connect()
+    bi.exportar(con, processados, carga, projeto.bi)
+    for nome in bi.ARQUIVOS:
+        arquivo = projeto.bi / f"{nome}.parquet"
+        (linhas,) = con.execute(
+            f"SELECT count(*) FROM read_parquet('{arquivo.as_posix()}')"
+        ).fetchone()
+        print(f"  {arquivo.name:<30}{linhas:>9} linhas{arquivo.stat().st_size / 1024:>9.1f} KB")
+    problemas = bi.checar(con, projeto.bi, projeto.agregados)
+    for problema in problemas:
+        print(f"PROBLEMA: {problema}", file=sys.stderr)
+    if not problemas:
+        print("Exportação confere com os agregados.")
+    return 1 if problemas else 0
+
+
 def main(argv: list[str] | None = None, raiz: Path = RAIZ) -> int:
     parser = argparse.ArgumentParser(prog="python -m combustiveis")
     comandos = parser.add_subparsers(dest="comando", required=True)
@@ -184,11 +216,14 @@ def main(argv: list[str] | None = None, raiz: Path = RAIZ) -> int:
     cmd.add_argument("--desde", type=_mes, required=True, metavar="AAAA-MM")
     cmd.add_argument("--ate", type=_mes, metavar="AAAA-MM")
     comandos.add_parser("checar", help="confere a qualidade dos dados processados")
+    comandos.add_parser("exportar-bi", help="grava o modelo estrela do Power BI em data/bi/")
     args = parser.parse_args(argv)
 
     projeto = Projeto(raiz)
     if args.comando == "checar":
         return checar(projeto)
+    if args.comando == "exportar-bi":
+        return exportar_bi(projeto)
     try:
         return atualizar(projeto, args.desde, args.ate)
     except (baixar.ErroDownload, transformar.ErroFormato, ValueError) as erro:

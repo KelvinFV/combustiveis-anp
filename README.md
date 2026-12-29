@@ -119,6 +119,7 @@ Os comandos abaixo usam o Python do ambiente virtual, como acima:
 ```text
 python -m combustiveis atualizar --desde 2024-12   # baixa o que falta e refaz os agregados
 python -m combustiveis checar                      # confere a qualidade dos dados
+python -m combustiveis exportar-bi                 # grava em data/bi/ os arquivos para o Power BI
 python -m pytest                                   # testes
 ```
 

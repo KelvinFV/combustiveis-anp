@@ -228,3 +228,7 @@ data/processado/
 *.duckdb
 *.duckdb.wal
 .venv/
+
+# Power BI: configuracoes locais e cache
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
